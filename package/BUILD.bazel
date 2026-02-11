@@ -1,0 +1,14 @@
+load("@rules_python//python:defs.bzl", "py_binary")
+
+exports_files(["requirements.in"])
+
+py_binary(
+    name = "dump",
+    srcs = ["dump.py"],
+    visibility = ["//visibility:public"],
+    deps = [
+        "@module_a//:lib_a",
+        "@module_b//:lib_b",
+        "@pip//transformations",
+    ],
+)

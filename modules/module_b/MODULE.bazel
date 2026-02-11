@@ -1,0 +1,27 @@
+module(
+    name = "module_b",
+    version = "0.0.1",
+)
+
+# Bazel rules
+bazel_dep(name = "rules_python", version = "1.8.4")
+bazel_dep(name = "rules_uv", version = "0.89.2")
+
+# Python toolchain (only used when standalone build)
+python_dev = use_extension("@rules_python//python/extensions:python.bzl", "python", dev_dependency = True)
+python_dev.toolchain(
+    is_default = True,
+    python_version = "3.12",
+)
+
+# pip dependencies (only used when standalone build)
+pip_dev = use_extension("@rules_python//python/extensions:pip.bzl", "pip", dev_dependency = True)
+pip_dev.parse(
+    hub_name = "pip",
+    python_version = "3.12",
+    requirements_lock = "//:requirements.txt",
+)
+
+# Assume @pip hub is always populated
+pip = use_extension("@rules_python//python/extensions:pip.bzl", "pip")
+use_repo(pip, "pip")

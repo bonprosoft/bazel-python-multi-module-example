@@ -1,0 +1,25 @@
+load("@rules_uv//uv:pip.bzl", "pip_compile")
+
+exports_files([
+    "MODULE.bazel",
+])
+
+# Each package owns its own requirements.in.
+# The following target concatenates them into a single file so `pip_compile` gets a single input.
+
+genrule(
+    name = "merged_requirements_in",
+    srcs = [
+        "@module_a//:requirements.in",
+        "@module_b//:requirements.in",
+        "//package:requirements.in",
+    ],
+    outs = ["_merged_requirements.in"],
+    cmd = "cat $(SRCS) > $@",
+)
+
+pip_compile(
+    name = "lock_requirements",
+    requirements_in = ":_merged_requirements.in",
+    requirements_txt = "requirements.txt",
+)

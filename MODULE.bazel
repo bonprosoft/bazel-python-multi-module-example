@@ -1,0 +1,38 @@
+module(
+    name = "root_module",
+    version = "0.0.1",
+)
+
+# Bazel rules
+bazel_dep(name = "rules_python", version = "1.8.4")
+bazel_dep(name = "rules_uv", version = "0.89.2")
+
+# Internal modules
+bazel_dep(name = "module_a", version = "0.0.1")
+bazel_dep(name = "module_b", version = "0.0.1")
+
+local_path_override(
+    module_name = "module_a",
+    path = "./modules/module_a",
+)
+
+local_path_override(
+    module_name = "module_b",
+    path = "./modules/module_b",
+)
+
+# Python toolchain
+python = use_extension("@rules_python//python/extensions:python.bzl", "python")
+python.toolchain(
+    is_default = True,
+    python_version = "3.12",
+)
+
+# pip dependencies
+pip = use_extension("@rules_python//python/extensions:pip.bzl", "pip")
+pip.parse(
+    hub_name = "pip",
+    python_version = "3.12",
+    requirements_lock = "//:requirements.txt",
+)
+use_repo(pip, "pip")

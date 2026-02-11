@@ -1,0 +1,39 @@
+load("@rules_python//python:defs.bzl", "py_binary", "py_library", "py_test")
+load("@rules_uv//uv:pip.bzl", "pip_compile")
+
+exports_files(["requirements.in"])
+
+py_library(
+    name = "lib_b",
+    srcs = glob(["lib_b/**/*.py"]),
+    imports = ["."],
+    visibility = ["//visibility:public"],
+    deps = [
+        "@pip//numpy",
+        "@pip//pydantic",
+        "@pip//tomlkit",
+    ],
+)
+
+py_binary(
+    name = "dump",
+    srcs = ["dump.py"],
+    visibility = ["//visibility:public"],
+    deps = [
+        ":lib_b",
+    ],
+)
+
+py_test(
+    name = "test_lib_b",
+    srcs = ["tests/test_lib_b.py"],
+    deps = [
+        ":lib_b",
+    ],
+)
+
+pip_compile(
+    name = "lock_requirements",
+    requirements_in = "requirements.in",
+    requirements_txt = "requirements.txt",
+)
