@@ -2,7 +2,7 @@
 
 An example of managing pip dependencies across multiple Bazel modules using [rules\_python](https://github.com/bazel-contrib/rules_python) + bzlmod.
 
-## Problem
+## Motivation
 
 Consider a project with multiple Bazel modules.
 Each Bazel module contains a Python library with its own pip constraints (e.g., `numpy>=2.0`).
@@ -25,13 +25,13 @@ This repository demonstrates how sub-modules can build standalone with their own
 │   │   ├── MODULE.bazel
 │   │   ├── BUILD.bazel
 │   │   ├── requirements.in       # numpy>=1.25,<3.0 / pydantic>=1.10 / PyYAML>=6.0
-│   │   ├── requirements.txt      # Resolved for standalone development of module_a
+│   │   ├── requirements_dev.txt  # Resolved for standalone development of module_a
 │   │   └── lib_a/
 │   └── module_b/                 # module_b
 │       ├── MODULE.bazel
 │       ├── BUILD.bazel
 │       ├── requirements.in       # numpy>=2.0,<3.0 / pydantic>=1.10,<2.0 / tomlkit
-│       ├── requirements.txt      # Resolved for standalone development of module_b
+│       ├── requirements_dev.txt  # Resolved for standalone development of module_b
 │       └── lib_b/
 └── package/
     ├── BUILD.bazel               # py_binary that depends on module_a and module_b
@@ -142,7 +142,7 @@ pip_dev = use_extension(
 pip_dev.parse(
     hub_name = "pip",
     python_version = "3.12",
-    requirements_lock = "//:requirements.txt",  # module's own lock file
+    requirements_lock = "//:requirements_dev.txt",  # module's own lock file
 )
 
 # This use_repo makes @pip available in BUILD files.

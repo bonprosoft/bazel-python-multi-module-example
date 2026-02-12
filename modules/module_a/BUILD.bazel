@@ -35,5 +35,5 @@ py_test(
 pip_compile(
     name = "lock_requirements",
     requirements_in = "requirements.in",
-    requirements_txt = "requirements.txt",
+    requirements_txt = "requirements_dev.txt",
 )
